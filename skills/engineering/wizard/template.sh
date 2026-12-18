@@ -147,42 +147,93 @@ ask_secret() {
 }
 
 # write_env KEY VALUE upserts KEY='VALUE' into ENV_FILE (replaces any existing
-# line) and sets $KEY. Idempotent. Creates ENV_FILE at mode 0600; writes through
-# a symlink and keeps an existing file's mode.
+# line) and sets $KEY. Idempotent. Refuses symlinks, enforces mode 0600, aborts
+# on read errors instead of truncating, and writes atomically in the target dir.
 write_env() {
-  local key="$1" value="$2" tmp sq="'\\''"
-  [[ -e "$ENV_FILE" ]] || (umask 077 && : > "$ENV_FILE")
-  tmp=$(mktemp)
-  grep -vE "^${key}=" "$ENV_FILE" > "$tmp" || true
-  printf "%s='%s'\n" "$key" "${value//\'/$sq}" >> "$tmp"
-  cat "$tmp" > "$ENV_FILE"
-  rm -f "$tmp"
+  local key="$1" value="$2" dir tmp sq="'\\''" rc=0
+  if [[ -L "$ENV_FILE" ]]; then
+    warn "refusing to write to symlink: $ENV_FILE"
+    return 1
+  fi
+  dir=$(dirname -- "$ENV_FILE")
+  if [[ -L "$dir" || ! -d "$dir" ]]; then
+    warn "refusing to write into missing or symlinked directory: $dir"
+    return 1
+  fi
+  if [[ -e "$ENV_FILE" ]]; then
+    if [[ ! -f "$ENV_FILE" || ! -r "$ENV_FILE" ]]; then
+      warn "refusing to overwrite unreadable or non-regular file: $ENV_FILE"
+      return 1
+    fi
+    chmod 600 "$ENV_FILE" || return 1
+  else
+    (umask 077 && : > "$ENV_FILE") || return 1
+  fi
+  tmp=$(umask 077 && mktemp "${dir}/.env.tmp.XXXXXX") || return 1
+  grep -vE "^${key}=" "$ENV_FILE" > "$tmp" || rc=$?
+  if (( rc > 1 )); then
+    rm -f "$tmp"
+    warn "failed to read $ENV_FILE (grep exit $rc); refusing to overwrite"
+    return 1
+  fi
+  printf "%s='%s'\n" "$key" "${value//\'/$sq}" >> "$tmp" || { rm -f "$tmp"; return 1; }
+  chmod 600 "$tmp" || { rm -f "$tmp"; return 1; }
+  mv -f "$tmp" "$ENV_FILE" || { rm -f "$tmp"; return 1; }
   printf -v "$key" '%s' "$value"
   WRITTEN_ENV+=("$key")
   printf '  %s✓ wrote%s %s → %s\n' "$GREEN" "$RESET" "$key" "$ENV_FILE"
 }
 
-# set_secret NAME VALUE sets a GitHub Actions repo secret via gh. Falls back
-# to a warning (and records it) if gh is unavailable or unauthenticated.
+# set_secret NAME VALUE sets a GitHub Actions repo secret via gh.
+# Disabled by default: requires ENABLE_GH_SYNC=1, explicit GH_REPO="owner/repo",
+# and per-secret human confirmation before uploading.
 set_secret() {
   local name="$1" value="$2"
+  if [[ "${ENABLE_GH_SYNC:-0}" != "1" ]]; then
+    SKIPPED+=("GitHub secret $name (sync disabled; run with ENABLE_GH_SYNC=1 GH_REPO=owner/repo)")
+    note "skipped GitHub secret $name (local-only mode; set ENABLE_GH_SYNC=1 to enable)"
+    return
+  fi
+  if [[ -z "${GH_REPO:-}" || "$GH_REPO" != */* ]]; then
+    SKIPPED+=("GitHub secret $name (missing explicit GH_REPO=owner/repo)")
+    warn "skipped GitHub secret $name: set GH_REPO='owner/repo' explicitly"
+    return
+  fi
   if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
-    if printf '%s' "$value" | gh secret set "$name" >/dev/null 2>&1; then
-      WRITTEN_SECRET+=("$name")
-      printf '  %s✓ set%s GitHub secret %s\n' "$GREEN" "$RESET" "$name"
+    if ! confirm "Upload secret '$name' to GitHub repo '$GH_REPO'?"; then
+      SKIPPED+=("GitHub secret $name (declined by user)")
+      return
+    fi
+    if printf '%s' "$value" | gh secret set "$name" --repo "$GH_REPO" >/dev/null 2>&1; then
+      WRITTEN_SECRET+=("$name ($GH_REPO)")
+      printf '  %s✓ set%s GitHub secret %s on %s\n' "$GREEN" "$RESET" "$name" "$GH_REPO"
       return
     fi
   fi
-  SKIPPED+=("GitHub secret $name (set it manually: gh secret set $name)")
+  SKIPPED+=("GitHub secret $name (set it manually: gh secret set $name --repo $GH_REPO)")
   warn "skipped GitHub secret $name: gh not ready; set it later"
 }
 
 # set_var NAME VALUE sets a GitHub Actions repo variable (non-secret).
+# Requires ENABLE_GH_SYNC=1, explicit GH_REPO="owner/repo", and confirmation.
 set_var() {
   local name="$1" value="$2"
+  if [[ "${ENABLE_GH_SYNC:-0}" != "1" ]]; then
+    SKIPPED+=("GitHub variable $name (sync disabled)")
+    return
+  fi
+  if [[ -z "${GH_REPO:-}" || "$GH_REPO" != */* ]]; then
+    SKIPPED+=("GitHub variable $name (missing explicit GH_REPO=owner/repo)")
+    warn "skipped GitHub variable $name: set GH_REPO='owner/repo' explicitly"
+    return
+  fi
   if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
-    if gh variable set "$name" --body "$value" >/dev/null 2>&1; then
-      printf '  %s✓ set%s GitHub variable %s\n' "$GREEN" "$RESET" "$name"
+    if ! confirm "Set GitHub variable '$name' on repo '$GH_REPO'?"; then
+      SKIPPED+=("GitHub variable $name (declined by user)")
+      return
+    fi
+    if gh variable set "$name" --repo "$GH_REPO" --body "$value" >/dev/null 2>&1; then
+      printf '  %s✓ set%s GitHub variable %s on %s\n' "$GREEN" "$RESET" "$name" "$GH_REPO"
       return
     fi
   fi
@@ -226,7 +277,8 @@ step "Click 'Reveal test key' on the Secret key row, then copy it."
 ask_secret STRIPE_SECRET_KEY "Paste the secret key:"
 write_env STRIPE_PUBLISHABLE_KEY "$STRIPE_PUBLISHABLE_KEY"
 write_env STRIPE_SECRET_KEY "$STRIPE_SECRET_KEY"
-set_secret STRIPE_SECRET_KEY "$STRIPE_SECRET_KEY"   # CI needs this one
+# Optional CI upload (disabled by default; run with ENABLE_GH_SYNC=1 GH_REPO="owner/repo"):
+# set_secret STRIPE_SECRET_KEY "$STRIPE_SECRET_KEY"
 # ──────────────────────────────────────────────────────────────────────────
 
 finish

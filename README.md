@@ -37,14 +37,22 @@ All other skills from [`mattpocock/skills`](https://github.com/mattpocock/skills
 
 ---
 
-## Security Note (Prompt Injection)
+## Security Note & Audit Hardening
 
 > [!WARNING]
-> **Always read `SKILL.md` files before installing them.** Prompt injection is an attack where untrusted skills hide malicious instructions inside normal text. Some folders also include shell scripts, templates and tool settings. Review those too. Install only the individual skills you need.
+> **Copy only the 3 plain-English skills above** (`improve-codebase-architecture`, `handoff`, `diagnosing-bugs`) unless you know what you're doing.
+>
+> Always read `SKILL.md` files (and any included shell scripts, templates, or tool settings) before installing them. Other inherited skills in `skills/` come from `mattpocock/skills` and include advanced engineering tools (GitHub trackers, parallel worktrees, package installers) that require broader permissions.
+>
+> **Security fixes applied in this fork:**
+> - **`improve-codebase-architecture`**: offline static HTML report (no Mermaid CDN / `securityLevel: loose`), reads changed file paths only (no commit messages).
+> - **`triage`**: static analysis by default — never checks out or runs external PR code or untrusted repro steps outside an isolated sandbox.
+> - **`wizard`**: refuses symlinks, enforces `0600` atomic `.env` writes, aborts on read errors, and disables GitHub secret uploads by default (`ENABLE_GH_SYNC=1` + explicit `GH_REPO` + confirmation required).
+> - **`git-guardrails-claude-code`**: fails closed if `jq` or input JSON is invalid and never echoes full command arguments on stderr.
 
 ## How to Install
 
-Copy only the skill folders you want into your AI app's skills directory (for example `~/.codex/skills/` or `~/.claude/skills/`):
+Copy **only** the individual skill folders you want (for beginners: just the 3 plain-English skills above) into your AI app's skills directory (for example `~/.codex/skills/` or `~/.claude/skills/`):
 
 ```bash
 git clone https://github.com/Otacon-spec/skills-plain-english.git
