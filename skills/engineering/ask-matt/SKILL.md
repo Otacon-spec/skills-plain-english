@@ -4,6 +4,8 @@ description: Ask which skill or flow fits your situation. A router over the skil
 disable-model-invocation: true
 ---
 
+> **Plain-English mode (beginner-friendly fork):** Explain every step, question, and result in simple, everyday English. Avoid intimidating senior-engineer jargon — if a technical word is helpful, explain what it means in one short sentence first.
+
 # Ask Matt
 
 You don't remember every skill, so ask.

@@ -3,6 +3,8 @@ name: scaffold-exercises
 description: Create exercise directory structures with sections, problems, solutions, and explainers that pass linting. Use when user wants to scaffold exercises, create exercise stubs, or set up a new course section.
 ---
 
+> **Plain-English mode (beginner-friendly fork):** Explain every step, question, and result in simple, everyday English. Avoid intimidating senior-engineer jargon — if a technical word is helpful, explain what it means in one short sentence first.
+
 # Scaffold Exercises
 
 Create exercise directory structures that pass `pnpm ai-hero-cli internal lint`, then commit with `git commit`.

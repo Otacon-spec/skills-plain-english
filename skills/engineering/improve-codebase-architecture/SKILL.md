@@ -4,6 +4,8 @@ description: Spring cleaning for messy or tangled codebases (plain-English fork 
 disable-model-invocation: true
 ---
 
+> **Plain-English mode (beginner-friendly fork):** Explain every step, question, and result in simple, everyday English. Avoid intimidating senior-engineer jargon — if a technical word is helpful, explain what it means in one short sentence first.
+
 # Improve Codebase (Safe Spring Cleaning)
 
 *Adapted in plain English from [mattpocock/skills (`improve-codebase-architecture`)](https://github.com/mattpocock/skills/tree/main/skills/engineering/improve-codebase-architecture).*

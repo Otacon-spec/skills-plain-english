@@ -5,6 +5,8 @@ argument-hint: "What do you want to work on in the next chat?"
 disable-model-invocation: true
 ---
 
+> **Plain-English mode (beginner-friendly fork):** Explain every step, question, and result in simple, everyday English. Avoid intimidating senior-engineer jargon — if a technical word is helpful, explain what it means in one short sentence first.
+
 # Fresh Chat Handoff
 
 *Adapted in plain English from [mattpocock/skills (`handoff`)](https://github.com/mattpocock/skills/tree/main/skills/productivity/handoff).*

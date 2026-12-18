@@ -1,7 +1,10 @@
 ---
 name: wait-what
-description: "Stop. That last message did not land: re-pitch it."
+description: "Stop. That last message was too confusing — explain it again in plain, everyday English."
 disable-model-invocation: true
 ---
 
-Wait, I don't understand where you've got to here. Re-pitch that: give me a little bit of context, talk in ASD-STE100 Simplified Technical English, and use the ubiquitous language from `GLOSSARY.md` (follow `GLOSSARY-MAP.md` to the right one if the repo has more than one).
+Stop and explain that last message again in **plain, everyday English** for a beginner:
+- Use short sentences and everyday analogies.
+- Drop technical jargon (if a technical word is truly needed, explain what it means in 1 simple sentence).
+- Give a quick, concrete example or simple diagram so it clicks immediately.

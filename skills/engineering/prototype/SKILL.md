@@ -1,26 +1,23 @@
 ---
 name: prototype
-description: Build a throwaway prototype to answer a design question. Use when the user wants to sanity-check whether a state model or logic feels right, or explore what a UI should look like.
+description: Build a quick, throwaway test to see if an idea feels fun or looks right before spending hours building the real thing (plain-English fork of mattpocock/skills).
 ---
 
-# Prototype
+# Quick Throwaway Prototype (Plain English)
 
-A prototype is **throwaway code that answers a question**. The question decides the shape.
+*Adapted in plain English from [mattpocock/skills (`prototype`)](https://github.com/mattpocock/skills/tree/main/skills/engineering/prototype).*
 
-## Pick a branch
+**Plain-English rule:** Keep explanations simple and visual. A prototype is just a **fast, throwaway sketch** to answer one question before spending hours building the real feature.
 
-Identify which question is being answered, using the user's prompt, the surrounding code, or by asking if the user is around:
+## Step 1: Pick which question you are testing
+- **"Does this mechanic / logic feel right?"** (see [LOGIC.md](LOGIC.md))
+- **"What should this screen / look feel like?"** (see [UI.md](UI.md))
 
-- **"Does this logic / state model feel right?"** → read [LOGIC.md](LOGIC.md).
-- **"What should this look like?"** → read [UI.md](UI.md).
+If it's not obvious, ask the user in 1 plain sentence.
 
-The two branches produce very different artifacts, so getting this wrong wastes the whole prototype. If the question is genuinely ambiguous and the user isn't reachable, default to whichever branch better matches the surrounding code (a backend module → logic; a page or component → UI) and state the assumption at the top of the prototype.
-
-## Rules that apply to both
-
-1. **Throwaway from day one, and clearly marked as such.** Locate the prototype code close to where it will actually be used (next to the module or page it's prototyping for) so context is obvious, but name it so a casual reader can see it's a prototype, not production. For throwaway UI routes, obey whatever routing convention the project already uses; don't invent a new top-level structure.
-2. **Trivial to run.** A UI prototype starts from one command in the project's task runner: `pnpm <name>`, `python <path>`, `bun <path>`, etc. A logic demo is a single HTML file the user double-clicks. Either way, no thinking required to start it.
-3. **No persistence by default.** State lives in memory. Persistence is the thing the prototype is _checking_, not something it should depend on. If the question explicitly involves a database, hit a scratch DB or a local file with a clear "PROTOTYPE, wipe me" name.
-4. **Skip the polish.** No tests, no error handling beyond what makes the prototype _runnable_, no abstractions. The point is to learn something fast.
-5. **Surface the state.** After every action (logic) or on every variant switch (UI), print or render the full relevant state so the user can see what changed.
-6. **Capture it when done.** Fold any validated decision into the real code, then capture the prototype itself as a **primary source**: commit it to a throwaway branch, out of main, and leave a context pointer to that branch on the implementation issue. Capture the answer too (the verdict and the question it settled) in the issue or a commit. The main branch keeps only the validated decision.
+## Step 2: Build it fast and throwaway
+1. **Mark it clearly as a test** (e.g. `prototype-*`) so it never gets mixed up with the real project.
+2. **Make it 1-click to open:** one simple command or a single local HTML file they can open in their browser right away.
+3. **Skip polish and databases:** keep fake data in memory, skip pretty styling or complex error handling — the goal is to learn in 5 minutes, not 5 hours.
+4. **Show what's happening:** display clear on-screen numbers or visual feedback whenever the user clicks or moves something.
+5. **Keep the lesson, toss the mess:** once the user decides what they like, bring only the winning idea into the real project (and save or delete the throwaway file so it doesn't clutter the folder).

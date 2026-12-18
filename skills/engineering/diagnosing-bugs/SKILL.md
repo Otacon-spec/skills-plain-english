@@ -3,6 +3,8 @@ name: diagnosing-bugs
 description: Step-by-step bug-hunting guide in plain English (fork of mattpocock/skills). Reproduces the bug first, tests one cause at a time, proves the fix works, and cleans up debug clutter.
 ---
 
+> **Plain-English mode (beginner-friendly fork):** Explain every step, question, and result in simple, everyday English. Avoid intimidating senior-engineer jargon — if a technical word is helpful, explain what it means in one short sentence first.
+
 # Diagnosing Bugs (No Random Guessing)
 
 *Adapted in plain English from [mattpocock/skills (`diagnosing-bugs`)](https://github.com/mattpocock/skills/tree/main/skills/engineering/diagnosing-bugs).*

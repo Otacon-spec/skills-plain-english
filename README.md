@@ -25,15 +25,20 @@ During long AI coding sessions, projects naturally pile up messy code: duplicate
 
 ---
 
-## Other Simplified Skills Highlighted in This Fork
+## Fully Rewritten Plain-English Skills in This Fork
 
 | Skill | What it does in plain English | Original |
 | --- | --- | --- |
 | **`improve-codebase-architecture`** | Safe spring cleaning for messy AI-generated code with a visual Before/After report | [Original](https://github.com/mattpocock/skills/tree/main/skills/engineering/improve-codebase-architecture) |
 | **`handoff`** | Writes a clean summary of your current chat so you can open a **fresh blank chat** without losing progress | [Original](https://github.com/mattpocock/skills/tree/main/skills/productivity/handoff) |
 | **`diagnosing-bugs`** | Stops the AI from randomly guessing fixes: reproduces the bug first, tests 1 idea at a time, proves it's fixed | [Original](https://github.com/mattpocock/skills/tree/main/skills/engineering/diagnosing-bugs) |
+| **`grilling` / `grill-me`** | Friendly 1-round-at-a-time interview with recommended answers to sharpen your idea before coding | [Original](https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling) |
+| **`prototype`** | Fast throwaway test to see if a mechanic or look feels right before spending hours on it | [Original](https://github.com/mattpocock/skills/tree/main/skills/engineering/prototype) |
+| **`code-review`** | Plain-English check on recent edits: did we build what you asked for, and is the code clean? | [Original](https://github.com/mattpocock/skills/tree/main/skills/engineering/code-review) |
+| **`tdd`** | Test-first building explained simply: write one tiny safety check, make it pass, repeat | [Original](https://github.com/mattpocock/skills/tree/main/skills/engineering/tdd) |
+| **`wait-what`** | "Stop, that was confusing — explain it again in simple everyday words with an example" | [Original](https://github.com/mattpocock/skills/tree/main/skills/productivity/wait-what) |
 
-All other skills from [`mattpocock/skills`](https://github.com/mattpocock/skills) are preserved in `skills/`.
+All other skills from [`mattpocock/skills`](https://github.com/mattpocock/skills) are preserved in `skills/` and now include a **Plain-English mode** instruction at the top so the AI always explains every step in beginner-friendly language.
 
 ---
 

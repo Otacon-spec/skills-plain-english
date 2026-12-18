@@ -1,39 +1,26 @@
 ---
 name: tdd
-description: Test-driven development. Use when the user wants to build features or fix bugs test-first, mentions "red-green-refactor", or wants integration tests.
+description: Test-first building in plain English: write one tiny check that fails first, write just enough code to make it pass, and repeat one small step at a time (plain-English fork of mattpocock/skills).
 ---
 
-# Test-Driven Development
+# Test-First Building (Plain English TDD)
 
-TDD is the red → green loop. This skill is the reference that makes that loop produce tests worth keeping: what a good test is, where tests go, the anti-patterns, and the rules of the loop. Every section applies on every cycle: consult them before and during the loop, not after.
+*Adapted in plain English from [mattpocock/skills (`tdd`)](https://github.com/mattpocock/skills/tree/main/skills/engineering/tdd).*
 
-When exploring the codebase, read `GLOSSARY.md` (if it exists) so test names and interface vocabulary match the project's domain language, and respect ADRs in the area you're touching.
+**Plain-English rule:** Explain tests as simple "safety checks" that prove a feature works and catch regressions later. Avoid heavy testing jargon.
 
-## What a good test is
+## What makes a good safety check?
+A good test checks **what the player or user experiences** (for example: *"when the player catches 5 stars, the game shows You Win"*), not how the internal code is wired. That way you can clean up the code later and the check still works.
 
-Tests verify behavior through public interfaces, not implementation details. Code can change entirely; tests shouldn't. A good test reads like a specification: "user can checkout with valid cart" tells you exactly what capability exists, and it survives refactors because it doesn't care about internal structure.
+## Before writing any tests
+Agree on **what to check** with the user first in 2–4 plain bullet points (e.g. *"1. Boat moves left/right, 2. Catching 5 stars wins, 3. Missing 3 stars loses"*). Don't write dozens of tests nobody asked for.
 
-See [tests.md](tests.md) for examples and [mocking.md](mocking.md) for mocking guidelines.
+## The 3 simple rules
+1. **Red first (fail before fix):** write ONE tiny check and run it to prove it actually fails before you write the feature.
+2. **Green next (minimal code):** write only enough code to make that one check pass.
+3. **One small step at a time:** don't write 20 tests up front. Do one test → make it pass → repeat. Save big code cleanup for after everything is green.
 
-## Seams: where tests go
-
-A **seam** is the public boundary you test at: the interface where you observe behavior without reaching inside. Tests live at seams, never against internals.
-
-**Test only at pre-agreed seams.** Before writing any test, write down the seams under test and confirm them with the user. No test is written at an unconfirmed seam. You can't test everything, so agreeing the seams up front is how testing effort lands on the critical paths and complex logic instead of every edge case.
-
-Ask: "What's the public interface, and which seams should we test?" Give each proposed seam a one-line note on what it catches and what it misses.
-
-When the shape of that interface is itself in question (how deep the module is, where the seam belongs, what the interface should expose), call the Skill tool with "codebase-design" for the vocabulary. It is the shared source of the module, interface, depth, seam, adapter, leverage and locality terms, and it is a reference to consult, not a session to run.
-
-## Anti-patterns
-
-- **Implementation-coupled**: mocks internal collaborators, tests private methods, or verifies through a side channel (querying the database instead of using the interface). The tell: the test breaks when you refactor but behavior hasn't changed.
-- **Tautological**: the assertion recomputes the expected value the way the code does (`expect(add(a, b)).toBe(a + b)`, a snapshot derived by hand the same way, a constant asserted equal to itself), so it passes by construction and can never disagree with the code. Expected values must come from an independent source of truth: a known-good literal, a worked example, the spec.
-- **Mock drift**: a boundary mock returns, raises or writes something the real dependency never would, so the test passes against behaviour that doesn't exist. Take the mock's behaviour from an independent source of truth too: a recorded response, the dependency's docs or types, a contract test.
-- **Horizontal slicing**: writing all tests first, then all implementation. Bulk tests verify _imagined_ behavior: you test the _shape_ of things rather than user-facing behavior, the tests go insensitive to real changes, and you commit to test structure before understanding the implementation. Work in **vertical slices** instead: one test → one implementation → repeat, each test a **tracer bullet** that responds to what the last cycle taught you.
-
-## Rules of the loop
-
-- **Red before green.** Write the failing test first, then only enough code to pass it. Don't anticipate future tests or add speculative features.
-- **One slice at a time.** One seam, one test, one minimal implementation per cycle.
-- **Refactoring is not part of the loop.** It belongs to the review stage (see the `code-review` skill), not the red → green implementation cycle.
+## Common traps to avoid
+- **Testing internal wiring** instead of real behavior (breaks every time you tidy up code).
+- **Fake checks that can never fail** (always compare against a real expected answer, not a formula copied from the code).
+- **Unrealistic fakes:** if you simulate an external tool or file, make sure the fake behaves like the real thing.

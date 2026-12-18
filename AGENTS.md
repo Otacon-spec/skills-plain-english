@@ -1,3 +1,12 @@
+## Plain-English Fork Rule (Always Active)
+
+This fork (`Otacon-spec/skills-plain-english`, forked from `mattpocock/skills`) is written for beginners and vibe coders. Every skill in this repo must communicate in **plain, everyday English**:
+- Avoid intimidating senior-engineer jargon. If a technical word is genuinely helpful, explain what it means in one simple sentence first.
+- Prefer short sentences, concrete examples, and visual explanations.
+- Ask one clear decision at a time instead of overwhelming the user.
+
+---
+
 Skills are organized into bucket folders under `skills/`:
 
 - `engineering/`: daily code work
