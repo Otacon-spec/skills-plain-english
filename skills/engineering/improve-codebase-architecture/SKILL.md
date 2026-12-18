@@ -1,71 +1,53 @@
 ---
 name: improve-codebase-architecture
-description: Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick.
+description: Spring cleaning for messy or tangled codebases (plain-English fork of mattpocock/skills). Scans for clutter, duplicates, and confusing files, shows a visual Before/After HTML report, and cleans up one safe step at a time.
 disable-model-invocation: true
 ---
 
-# Improve Codebase Architecture
+# Improve Codebase (Safe Spring Cleaning)
 
-Surface architectural friction and propose **deepening opportunities**: refactors that turn shallow modules into deep ones. The aim is testability and AI-navigability.
+*Adapted in plain English from [mattpocock/skills (`improve-codebase-architecture`)](https://github.com/mattpocock/skills/tree/main/skills/engineering/improve-codebase-architecture).*
 
-This command is _informed_ by the project's domain model and built on a shared design vocabulary:
+During long AI coding sessions, projects naturally accumulate clutter: giant files, duplicated logic, leftover experiments, and tangled dependencies that make the AI slower and more likely to break things. Run this skill every few sessions to tidy up safely.
 
-- Call the Skill tool with "codebase-design" for the architecture vocabulary (**module**, **interface**, **depth**, **seam**, **adapter**, **leverage**, **locality**) and its principles (the deletion test, "the interface is the test surface", "one adapter = hypothetical seam, two = real"). Use these terms exactly in every suggestion, and don't drift into "component," "service," "API," or "boundary."
-- The domain language in `GLOSSARY.md` gives names to good seams; ADRs in `docs/adr/` record decisions this command should not re-litigate.
+**Golden rules:**
+- **Speak plain English:** never intimidate the user with heavy architecture jargon (*"shallow modules"*, *"seams"*, *"ADRs"*). Explain every issue in simple terms: what's messy, why it slows things down, and how cleaning it helps.
+- **Safety net first:** before making any cleanup edits, make sure a clean Git checkpoint (or backup commit) exists so the user can undo in 1 click.
+- **No surprise rewrites:** show the visual report first and let the user pick what to clean up.
 
-## Process
+## Step 1: Focus on what actually matters
 
-### 1. Explore
+Don't waste time reorganizing files nobody touches.
+1. If the user pointed to a specific folder or pain point, start there.
+2. Otherwise, check recent history (`git log --oneline -n 30`) to spot the **hot-spot files** that keep getting edited over and over.
+3. Scan the project (using a fresh read-only pass if helpful) and look for real clutter:
+   - **Giant "do-everything" files** that are too long for the AI to read cleanly without making mistakes.
+   - **Copy-pasted / duplicate logic** where the same thing is written in 2–3 places (so fixing a bug in one place leaves it broken in another).
+   - **Dead / leftover code** from abandoned experiments that still confuses the AI.
+   - **Tangled chains** where changing one small feature forces edits across 5–6 tiny files.
+   - **Fragile untested parts** that keep breaking whenever you add something new.
 
-**Scope before you scan: YAGNI.** Deepening a module pays off by making future changes to it easier, so put extra weight on the parts of the codebase that have recently changed. Decide *where* to look before you look:
+## Step 2: Show a visual Before / After HTML report
 
-- If the user named a direction (a module, a subsystem, a pain point), take it, and skip the inference below.
-- Otherwise, walk back a good stretch of the commit history (`git log --oneline`) to find the codebase's hot spots, the files and areas that keep coming up, and let those paths pull your attention first. If the changes are scattered with no clear hot spot, widen the net.
+Create a clean, self-contained HTML report in the OS temp folder (`$TMPDIR` or `/tmp` on Linux/macOS, `%TEMP%` on Windows) named `codebase-cleanup-<timestamp>.html` so nothing extra pollutes the project folder. Open it for the user and share the file path.
 
-Read the project's domain glossary (`GLOSSARY.md`) and any ADRs in the area you're touching first.
+For each cleanup idea (keep it to the **top 3–5 highest-impact items**, not a scary list of 30):
+- **Where it is:** exact file names.
+- **What's messy (plain English):** why this causes bugs or slows the AI down.
+- **How we'll tidy it up:** simple 2-sentence plan.
+- **Before / After visual:** simple side-by-side diagram showing messy tangled boxes turning into clean, clear boxes.
+- **Impact badge:** `High impact` / `Good cleanup` / `Optional`.
 
-Then spawn a sub-agent with a fresh context window to walk the codebase. Don't follow rigid heuristics; explore organically and note where you experience friction:
+End the report with **Top recommendation**: the single easiest, highest-value cleanup to do first.
 
-- Where does understanding one concept require bouncing between many small modules?
-- Where are modules **shallow**, with an interface nearly as complex as the implementation?
-- Where have pure functions been extracted just for testability, but the real bugs hide in how they're called (no **locality**)?
-- Where do tightly-coupled modules leak across their seams?
-- Which parts of the codebase are untested, or hard to test through their current interface?
+Then ask the user **one simple question**:
+> *"I opened the visual cleanup report. Which item would you like to tackle first? (Or reply 'top' to start with #1.)"*
 
-Apply the **deletion test** to anything you suspect is shallow: would deleting it concentrate complexity, or just move it? A "yes, concentrates" is the signal you want.
+## Step 3: Clean one thing at a time & verify
 
-### 2. Present candidates as an HTML report
-
-Write a self-contained HTML file to the OS temp directory so nothing lands in the repo. Resolve the temp dir from `$TMPDIR`, falling back to `/tmp` (or `%TEMP%` on Windows), and write to `<tmpdir>/architecture-review-<timestamp>.html` so each run gets a fresh file. Open it for the user (`xdg-open <path>` on Linux, `open <path>` on macOS, `start <path>` on Windows) and tell them the absolute path.
-
-The report uses **Tailwind via CDN** for layout and styling, and **Mermaid via CDN** for diagrams where a graph/flow/sequence reliably communicates the structure. Mix Mermaid with hand-crafted CSS/SVG visuals: use Mermaid when relationships are graph-shaped (call graphs, dependencies, sequences), and hand-built divs/SVG when you want something more editorial (mass diagrams, cross-sections, collapse animations). Each candidate gets a **before/after visualisation**. Be visual.
-
-For each candidate, render a card with:
-
-- **Files**: which files/modules are involved
-- **Problem**: why the current architecture is causing friction
-- **Solution**: plain English description of what would change
-- **Benefits**: explained in terms of locality and leverage, and how tests would improve
-- **Before / After diagram**: side-by-side, custom-drawn, illustrating the shallowness and the deepening
-- **Recommendation strength**: one of `Strong`, `Worth exploring`, `Speculative`, rendered as a badge
-
-End the report with a **Top recommendation** section: which candidate you'd tackle first and why.
-
-**Use GLOSSARY.md vocabulary for the domain, and the `codebase-design` skill's vocabulary for the architecture.** If `GLOSSARY.md` defines "Order," talk about "the Order intake module," not "the FooBarHandler," and not "the Order service."
-
-**ADR conflicts**: if a candidate contradicts an existing ADR, only surface it when the friction is real enough to warrant revisiting the ADR. Mark it clearly in the card (e.g. a warning callout: _"contradicts ADR-0007, but worth reopening because…"_). Don't list every theoretical refactor an ADR forbids.
-
-See [HTML-REPORT.md](HTML-REPORT.md) for the full HTML scaffold, diagram patterns, and styling guidance.
-
-Do NOT propose interfaces yet. After the file is written, ask the user: "Which of these would you like to explore?"
-
-### 3. Grilling loop
-
-Once the user picks a candidate, call the Skill tool twice, for "grilling" and "domain-modeling". Walk the decision tree with them: constraints, dependencies, the shape of the deepened module, what sits behind the seam, what tests survive.
-
-Side effects happen inline as decisions crystallize:
-
-- **Naming a deepened module after a concept not in `GLOSSARY.md`?** Add the term to `GLOSSARY.md`. Create the file lazily if it doesn't exist.
-- **Sharpening a fuzzy term during the conversation?** Update `GLOSSARY.md` right there.
-- **User rejects the candidate with a load-bearing reason?** Offer an ADR, framed as: _"Want me to record this as an ADR so future architecture reviews don't re-suggest it?"_ Only offer when the reason would actually be needed by a future explorer to avoid re-suggesting the same thing; skip ephemeral reasons ("not worth it right now") and self-evident ones.
-- **Want to explore alternative interfaces for the deepened module?** Call the Skill tool with "codebase-design" and use its design-it-twice parallel sub-agent pattern.
+Once the user picks an item:
+1. **Create a safety checkpoint** (`git status` + commit/branch if needed) before editing.
+2. **Walk through any quick decision** 1 question at a time if something is ambiguous.
+3. **Apply only that cleanup** — don't mix in new features while cleaning!
+4. **Verify nothing broke:** run the app/game or tests and prove everything still works as before.
+5. **Update project docs** (`STATE.md` / `DESIGN.md` if present) and save a clean Git checkpoint.
