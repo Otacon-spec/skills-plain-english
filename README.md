@@ -17,7 +17,7 @@ During long AI coding sessions, projects naturally pile up messy code: duplicate
 **Run `/improve-codebase-architecture` every few coding sessions** to give your project a safe "spring cleaning":
 1. **Safety first:** saves a Git checkpoint before changing anything.
 2. **Scans for real mess:** finds duplicate code, oversized files, dead code, and tangled spots (focusing on the files you actually touch most).
-3. **Shows a visual HTML report:** opens a clean Before / After page in your browser so you can *see* what's messy and why — in plain English.
+3. **Shows a visual HTML report:** creates a local Before / After page without scripts or external downloads so you can *see* what's messy and why — in plain English.
 4. **Cleans one thing at a time:** you pick what to tidy up first, and the AI verifies your game/app still works after every step.
 
 - Plain-English version: [`skills/engineering/improve-codebase-architecture/SKILL.md`](skills/engineering/improve-codebase-architecture/SKILL.md)
@@ -40,7 +40,7 @@ All other skills from [`mattpocock/skills`](https://github.com/mattpocock/skills
 ## Security Note (Prompt Injection)
 
 > [!WARNING]
-> **Always read `SKILL.md` files before installing them.** Prompt injection is an attack where untrusted skills hide malicious instructions inside normal text. Every skill here is plain text — take 60 seconds to read the files you copy.
+> **Always read `SKILL.md` files before installing them.** Prompt injection is an attack where untrusted skills hide malicious instructions inside normal text. Some folders also include shell scripts, templates and tool settings. Review those too. Install only the individual skills you need.
 
 ## How to Install
 
